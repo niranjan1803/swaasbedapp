@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWAAS BED - Nurse Login</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="login-page role-login nurse-login">
+    <div class="login-container split-login">
+        <div class="login-photo">
+            <img src="https://images.unsplash.com/photo-1551190822-a9333d879b1f?w=600" alt="Nurse">
+            <div class="photo-overlay">
+                <h2>Nurse Station</h2>
+                <p>Bed monitoring & alerts</p>
+            </div>
+        </div>
+        <div class="login-form-wrap">
+            <a href="login.html" class="back-link">← Back</a>
+            <div class="login-header">
+                <h1>Nurse Login</h1>
+                <p>Sign in to access station</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <input type="hidden" id="userRole" value="nurse">
+                <div id="googleBtn" class="google-btn"></div>
+                <div class="divider">— or —</div>
+                <div class="form-group">
+                    <input type="email" id="email" placeholder="Email" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Sign In</button>
+            </form>
+        </div>
+    </div>
+    <script src="auth.js"></script>
+</body>
+</html>

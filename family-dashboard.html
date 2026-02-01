@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWAAS BED - Your Patient</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard">
+    <div class="app-shell">
+    <div class="dashboard-header">
+        <h1>Your Patient</h1>
+        <div class="header-right">
+            <span class="live-indicator">● Live</span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div id="patientCard" class="cards-grid"></div>
+    </div>
+    <nav class="bottom-nav">
+        <a href="#" onclick="logout(); return false;" class="nav-item">
+            <span class="nav-icon">→</span>
+            <span>Logout</span>
+        </a>
+    </nav>
+
+    <script src="auth.js"></script>
+    <script src="mockData.js"></script>
+    <script>
+        const session = getSession();
+        if (!session || session.role !== 'family' || !session.patientId) {
+            window.location.href = 'login-family.html';
+        }
+
+        function render() {
+            simulateLiveData();
+            const p = getFamilyPatient(session.patientId);
+            if (!p) {
+                document.getElementById('patientCard').innerHTML = '<p class="error-msg">Patient not found.</p>';
+                return;
+            }
+            document.getElementById('patientCard').innerHTML = `
+                <div class="card family-card">
+                    <div class="card-title">${p.name} - Room ${p.roomNo}</div>
+                    <div class="vitals-grid">
+                        <div class="vital">
+                            <span class="label">Heart Rate</span>
+                            <span class="value">${p.heartRate} <small>BPM</small></span>
+                        </div>
+                        <div class="vital">
+                            <span class="label">Body Temperature</span>
+                            <span class="value">${p.bodyTemp} <small>°C</small></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        render();
+        setInterval(render, 2500);
+    </script>
+    <script src="pwa.js"></script>
+</body>
+</html>

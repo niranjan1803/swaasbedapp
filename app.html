@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f3460">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>SWAAS BED - Patient Health Monitoring</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        
+        .login-page { min-height: 100vh; background: linear-gradient(135deg, #0f3460 0%, #16213e 50%, #1a1a2e 100%); display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .welcome-container { width: 100%; max-width: 900px; padding: 20px; }
+        .welcome-header { text-align: center; margin-bottom: 40px; color: white; }
+        .welcome-header h1 { font-size: 36px; margin-bottom: 5px; }
+        .welcome-header p { font-size: 16px; opacity: 0.9; }
+        .welcome-header .subtitle { margin-top: 15px; font-size: 14px; opacity: 0.8; }
+        
+        .role-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; }
+        .role-card { background: white; border-radius: 16px; overflow: hidden; text-decoration: none; color: #333; box-shadow: 0 10px 40px rgba(0,0,0,0.2); transition: transform 0.2s, box-shadow 0.2s; display: block; }
+        .role-card:hover { transform: translateY(-5px); box-shadow: 0 15px 50px rgba(0,0,0,0.25); }
+        .role-photo { height: 180px; overflow: hidden; background: #e0e0e0; }
+        .role-photo img { width: 100%; height: 100%; object-fit: cover; }
+        .role-card h3 { padding: 20px 20px 5px; font-size: 22px; color: #0f3460; }
+        .role-card p { padding: 0 20px 15px; font-size: 14px; color: #666; }
+        .role-link { display: block; padding: 0 20px 20px; font-size: 14px; font-weight: 600; color: #0f3460; }
+        
+        .split-login { display: grid; grid-template-columns: 1fr 1fr; max-width: 900px; min-height: 500px; overflow: hidden; padding: 0; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .login-photo { position: relative; min-height: 400px; }
+        .login-photo img { width: 100%; height: 100%; min-height: 500px; object-fit: cover; }
+        .photo-overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 30px 25px; background: linear-gradient(transparent, rgba(0,0,0,0.7)); color: white; }
+        .photo-overlay h2 { font-size: 24px; margin-bottom: 5px; }
+        .photo-overlay p { font-size: 14px; opacity: 0.9; }
+        .doctor-login .photo-overlay { background: linear-gradient(transparent, rgba(15,52,96,0.85)); }
+        .nurse-login .photo-overlay { background: linear-gradient(transparent, rgba(22,33,62,0.85)); }
+        .family-login .photo-overlay { background: linear-gradient(transparent, rgba(15,52,96,0.85)); }
+        
+        .login-form-wrap { padding: 40px; display: flex; flex-direction: column; }
+        .back-link { color: #0f3460; text-decoration: none; font-size: 14px; margin-bottom: 20px; cursor: pointer; }
+        .back-link:hover { text-decoration: underline; }
+        .login-header { margin-bottom: 25px; }
+        .login-header h1 { font-size: 26px; color: #0f3460; margin-bottom: 5px; }
+        .login-header p { font-size: 14px; color: #666; }
+        .login-form .form-group { margin-bottom: 15px; }
+        .login-form input { width: 100%; padding: 12px 16px; border: 1px solid #ddd; border-radius: 10px; font-size: 15px; }
+        .login-form .btn-primary { width: 100%; padding: 14px; background: #0f3460; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .login-form .btn-primary:hover { background: #16213e; }
+        .divider { text-align: center; margin: 20px 0; color: #999; font-size: 13px; }
+        .demo-hint { margin-top: 15px; font-size: 12px; color: #888; }
+        
+        .dashboard { background: #f0f4f8; min-height: 100vh; }
+        .app-shell { max-width: 1200px; margin: 0 auto; padding: 20px; padding-bottom: 80px; }
+        .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+        .dashboard-header h1 { font-size: 24px; color: #0f3460; margin: 0; }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .user-info { font-size: 14px; color: #555; }
+        .live-indicator { font-size: 12px; color: #22c55e; }
+        .btn-logout { padding: 8px 16px; background: #dc2626; color: white; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; }
+        .btn-logout:hover { background: #b91c1c; }
+        
+        .alert-banner { padding: 16px 20px; background: #dc2626; color: white; font-weight: 600; text-align: center; margin-bottom: 20px; border-radius: 12px; }
+        .alert-banner.hidden { display: none; }
+        
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+        .card { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border-left: 4px solid #0f3460; }
+        .card.risk { border-left-color: #f59e0b; }
+        .card.critical { border-left-color: #dc2626; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .room-badge { background: #0f3460; color: white; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .status-badge { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+        .status-badge.status-normal { background: #dcfce7; color: #166534; }
+        .status-badge.status-risk { background: #fef3c7; color: #92400e; }
+        .status-badge.status-critical { background: #fee2e2; color: #991b1b; }
+        .card-title { font-size: 18px; font-weight: 600; color: #0f3460; margin-bottom: 16px; }
+        .vitals-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .vital { background: #f8fafc; padding: 12px; border-radius: 10px; }
+        .vital .label { display: block; font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .vital .value { font-size: 18px; font-weight: 700; color: #0f3460; }
+        .vital .value small { font-size: 12px; font-weight: 500; color: #64748b; }
+        
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: center; padding: 12px; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #64748b; text-decoration: none; font-size: 12px; cursor: pointer; }
+        .nav-icon { font-size: 20px; margin-bottom: 4px; }
+        
+        .family-card { max-width: 400px; }
+        .error-msg { color: #dc2626; padding: 20px; }
+        
+        .view { display: none; }
+        .view.active { display: flex; flex-direction: column; min-height: 100vh; }
+        .view.dashboard-view { display: none; }
+        .view.dashboard-view.active { display: block; }
+        
+        @media (max-width: 700px) {
+            .split-login { grid-template-columns: 1fr; max-width: 400px; }
+            .login-photo { min-height: 200px; }
+            .login-photo img { min-height: 220px; }
+        }
+        @media (max-width: 600px) { .vitals-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <!-- HOME: Role Selection -->
+    <div id="view-home" class="view active login-page">
+        <div class="welcome-container">
+            <div class="welcome-header">
+                <h1>SWAAS BED</h1>
+                <p>Patient Health Monitoring</p>
+                <p class="subtitle">Choose your role to sign in</p>
+            </div>
+            <div class="role-cards">
+                <a href="#login-doctor" class="role-card">
+                    <div class="role-photo"><img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400" alt="Doctor"></div>
+                    <h3>Doctor</h3>
+                    <p>Access patient vitals & analytics</p>
+                    <span class="role-link">Login →</span>
+                </a>
+                <a href="#login-nurse" class="role-card">
+                    <div class="role-photo"><img src="https://images.unsplash.com/photo-1584515933487-779824d29309?w=400" alt="Nurse"></div>
+                    <h3>Nurse</h3>
+                    <p>Monitor beds & respond to alerts</p>
+                    <span class="role-link">Login →</span>
+                </a>
+                <a href="#login-family" class="role-card">
+                    <div class="role-photo"><img src="https://images.unsplash.com/photo-1516627145497-ae6968895b74?w=400" alt="Family"></div>
+                    <h3>Family Member</h3>
+                    <p>View your patient's status</p>
+                    <span class="role-link">Login →</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor Login -->
+    <div id="view-login-doctor" class="view login-page role-login doctor-login">
+        <div class="split-login">
+            <div class="login-photo">
+                <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=600" alt="Doctor">
+                <div class="photo-overlay"><h2>Doctor Portal</h2><p>Patient vitals & analytics</p></div>
+            </div>
+            <div class="login-form-wrap">
+                <a href="#home" class="back-link">← Back</a>
+                <div class="login-header"><h1>Doctor Login</h1><p>Sign in with your official email</p></div>
+                <form id="formDoctor" class="login-form">
+                    <input type="hidden" id="userRole" value="doctor">
+                    <div class="form-group"><input type="email" id="emailDoctor" placeholder="Official Email" required></div>
+                    <div class="form-group"><input type="password" id="passwordDoctor" placeholder="Password" required></div>
+                    <button type="submit" class="btn-primary">Sign In</button>
+                </form>
+                <p class="demo-hint">Demo: doctor@swaas.com / doctor123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nurse Login -->
+    <div id="view-login-nurse" class="view login-page role-login nurse-login">
+        <div class="split-login">
+            <div class="login-photo">
+                <img src="https://images.unsplash.com/photo-1584515933487-779824d29309?w=600" alt="Nurse">
+                <div class="photo-overlay"><h2>Nurse Station</h2><p>Bed monitoring & alerts</p></div>
+            </div>
+            <div class="login-form-wrap">
+                <a href="#home" class="back-link">← Back</a>
+                <div class="login-header"><h1>Nurse Login</h1><p>Sign in with your official email</p></div>
+                <form id="formNurse" class="login-form">
+                    <input type="hidden" id="userRoleNurse" value="nurse">
+                    <div class="form-group"><input type="email" id="emailNurse" placeholder="Official Email" required></div>
+                    <div class="form-group"><input type="password" id="passwordNurse" placeholder="Password" required></div>
+                    <button type="submit" class="btn-primary">Sign In</button>
+                </form>
+                <p class="demo-hint">Demo: nurse@swaas.com / nurse123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Family Login -->
+    <div id="view-login-family" class="view login-page role-login family-login">
+        <div class="split-login">
+            <div class="login-photo">
+                <img src="https://images.unsplash.com/photo-1516627145497-ae6968895b74?w=600" alt="Family">
+                <div class="photo-overlay"><h2>Family Portal</h2><p>View your patient's status</p></div>
+            </div>
+            <div class="login-form-wrap">
+                <a href="#home" class="back-link">← Back</a>
+                <div class="login-header"><h1>Family Login</h1><p>Enter Patient ID or Patient Name</p></div>
+                <form id="formFamily" class="login-form">
+                    <div class="form-group"><input type="text" id="patientIdOrName" placeholder="Patient ID or Patient Name" required autocomplete="off"></div>
+                    <button type="submit" class="btn-primary">View Patient</button>
+                </form>
+                <p class="demo-hint">Demo: 1, 2, 3 or John Smith, Mary Johnson, Robert Davis</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor Dashboard -->
+    <div id="view-doctor-dashboard" class="view dashboard-view dashboard">
+        <div class="app-shell">
+            <div class="dashboard-header">
+                <h1>Doctor Dashboard</h1>
+                <div class="header-right">
+                    <span class="user-info" id="userNameDoctor"></span>
+                    <span class="live-indicator">● Live</span>
+                    <button class="btn-logout" onclick="appLogout()">Logout</button>
+                </div>
+            </div>
+            <div id="alertBannerDoctor" class="alert-banner hidden"></div>
+            <div class="cards-grid" id="patientCardsDoctor"></div>
+        </div>
+        <nav class="bottom-nav"><span class="nav-item" onclick="appLogout()"><span class="nav-icon">→</span><span>Logout</span></span></nav>
+    </div>
+
+    <!-- Nurse Dashboard -->
+    <div id="view-nurse-dashboard" class="view dashboard-view dashboard">
+        <div class="app-shell">
+            <div class="dashboard-header">
+                <h1>Nurse Station</h1>
+                <div class="header-right">
+                    <span class="user-info" id="userNameNurse"></span>
+                    <span class="live-indicator">● Live</span>
+                    <button class="btn-logout" onclick="appLogout()">Logout</button>
+                </div>
+            </div>
+            <div id="alertBannerNurse" class="alert-banner hidden"></div>
+            <div class="cards-grid" id="patientCardsNurse"></div>
+        </div>
+        <nav class="bottom-nav"><span class="nav-item" onclick="appLogout()"><span class="nav-icon">→</span><span>Logout</span></span></nav>
+    </div>
+
+    <!-- Family Dashboard -->
+    <div id="view-family-dashboard" class="view dashboard-view dashboard">
+        <div class="app-shell">
+            <div class="dashboard-header">
+                <h1>Your Patient</h1>
+                <div class="header-right">
+                    <span class="live-indicator">● Live</span>
+                    <button class="btn-logout" onclick="appLogout()">Logout</button>
+                </div>
+            </div>
+            <div id="patientCardFamily" class="cards-grid"></div>
+        </div>
+        <nav class="bottom-nav"><span class="nav-item" onclick="appLogout()"><span class="nav-icon">→</span><span>Logout</span></span></nav>
+    </div>
+
+    <script>
+// ============ MOCK DATA ============
+const mockPatients = [
+    { id: 1, name: 'John Smith', roomNo: '101', bed: 'Bed 1', heartRate: 72, systolicPressure: 120, diastolicPressure: 80, bodyTemp: 36.5, oxygenSaturation: 98, respiratory: 16, bodyMotion: 'Low', status: 'Normal' },
+    { id: 2, name: 'Mary Johnson', roomNo: '102', bed: 'Bed 2', heartRate: 85, systolicPressure: 130, diastolicPressure: 85, bodyTemp: 37.2, oxygenSaturation: 96, respiratory: 18, bodyMotion: 'Medium', status: 'Normal' },
+    { id: 3, name: 'Robert Davis', roomNo: '103', bed: 'Bed 3', heartRate: 95, systolicPressure: 145, diastolicPressure: 95, bodyTemp: 38.2, oxygenSaturation: 92, respiratory: 22, bodyMotion: 'High', status: 'Risk' }
+];
+
+function getPatientById(id) {
+    const num = parseInt(id, 10);
+    return !isNaN(num) ? mockPatients.find(p => p.id === num) : null;
+}
+
+function getPatientByName(name) {
+    if (!name || typeof name !== 'string') return null;
+    const search = name.trim().toLowerCase();
+    return mockPatients.find(p => p.name.toLowerCase().includes(search) || search.includes(p.name.toLowerCase()));
+}
+
+function getFamilyPatient(patientId) {
+    return getPatientById(patientId) || getPatientByName(String(patientId)) || null;
+}
+
+function computeStatus(p) {
+    let riskScore = 0;
+    if (p.heartRate < 60 || p.heartRate > 100) riskScore++;
+    if (p.systolicPressure > 140 || p.diastolicPressure > 90) riskScore++;
+    if (p.bodyTemp > 37.5 || p.bodyTemp < 35.5) riskScore++;
+    if (p.oxygenSaturation < 95) riskScore++;
+    if (p.respiratory > 20 || p.respiratory < 12) riskScore++;
+    if (riskScore >= 3 || p.oxygenSaturation < 90 || p.heartRate > 120 || p.heartRate < 50) return 'Critical';
+    if (riskScore >= 1) return 'Risk';
+    return 'Normal';
+}
+
+function simulateLiveData() {
+    mockPatients.forEach(p => {
+        const vary = (val, range) => Math.round((val + (Math.random() - 0.5) * range) * 10) / 10;
+        const varyInt = (val, range) => Math.max(1, Math.round(val + (Math.random() - 0.5) * range));
+        p.heartRate = varyInt(p.heartRate, 8);
+        p.systolicPressure = varyInt(p.systolicPressure, 15);
+        p.diastolicPressure = varyInt(p.diastolicPressure, 10);
+        p.bodyTemp = vary(p.bodyTemp, 0.6);
+        p.oxygenSaturation = varyInt(p.oxygenSaturation, 4);
+        p.respiratory = varyInt(p.respiratory, 4);
+        p.bodyMotion = ['Low', 'Medium', 'High'][Math.floor(Math.random() * 3)];
+        if (Math.random() < 0.05) {
+            if (Math.random() < 0.5) { p.heartRate = 55 + Math.floor(Math.random() * 80); p.oxygenSaturation = 85 + Math.floor(Math.random() * 15); }
+            else { p.bodyTemp = 36 + Math.random() * 3; p.systolicPressure = 130 + Math.floor(Math.random() * 40); }
+        }
+        p.status = computeStatus(p);
+    });
+    return mockPatients;
+}
+
+// ============ ALERTS ============
+let alertedPatients = new Set();
+
+function playAlertSound() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = 880; osc.type = 'sine';
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+        osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.3);
+        setTimeout(() => {
+            const osc2 = ctx.createOscillator();
+            const gain2 = ctx.createGain();
+            osc2.connect(gain2); gain2.connect(ctx.destination);
+            osc2.frequency.value = 660; osc2.type = 'sine';
+            gain2.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+            osc2.start(ctx.currentTime); osc2.stop(ctx.currentTime + 0.3);
+        }, 350);
+    } catch (e) { console.warn('Alert sound failed:', e); }
+}
+
+function getCriticalRiskPatients(patients) {
+    return (patients || []).filter(p => p.status === 'Critical' || p.status === 'Risk');
+}
+
+function checkAndTriggerAlerts(patients) {
+    const criticalRisk = getCriticalRiskPatients(patients);
+    const newlyAlerted = criticalRisk.filter(p => !alertedPatients.has(p.id));
+    if (newlyAlerted.length > 0) {
+        playAlertSound();
+        newlyAlerted.forEach(p => alertedPatients.add(p.id));
+        alert('ALERT:\n\n' + newlyAlerted.map(p => p.name + ' - Room ' + p.roomNo + ' - ' + p.status).join('\n'));
+    }
+    criticalRisk.forEach(p => alertedPatients.add(p.id));
+    (patients || []).filter(p => p.status === 'Normal').forEach(p => alertedPatients.delete(p.id));
+}
+
+// ============ AUTH & SESSION ============
+const DEMO_USERS = { 'doctor@swaas.com': { password: 'doctor123', role: 'doctor', name: 'Dr. Smith' }, 'nurse@swaas.com': { password: 'nurse123', role: 'nurse', name: 'Nurse Jane' } };
+
+function saveSession(user) { sessionStorage.setItem('swaas_session', JSON.stringify(user)); }
+function getSession() { const s = sessionStorage.getItem('swaas_session'); return s ? JSON.parse(s) : null; }
+
+function appLogout() {
+    sessionStorage.removeItem('swaas_session');
+    navigate('#home');
+}
+
+// ============ ROUTING ============
+function navigate(hash) {
+    clearInterval(doctorInterval);
+    clearInterval(nurseInterval);
+    clearInterval(familyInterval);
+    const h = hash || window.location.hash || '#home';
+    window.location.hash = h;
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const map = {
+        '#home': 'view-home',
+        '#login-doctor': 'view-login-doctor',
+        '#login-nurse': 'view-login-nurse',
+        '#login-family': 'view-login-family',
+        '#doctor-dashboard': 'view-doctor-dashboard',
+        '#nurse-dashboard': 'view-nurse-dashboard',
+        '#family-dashboard': 'view-family-dashboard'
+    };
+    const id = map[h] || 'view-home';
+    const el = document.getElementById(id);
+    if (el) el.classList.add('active');
+    
+    if (id === 'view-doctor-dashboard') initDoctorDashboard();
+    if (id === 'view-nurse-dashboard') initNurseDashboard();
+    if (id === 'view-family-dashboard') initFamilyDashboard();
+}
+
+// ============ DASHBOARD RENDERERS ============
+let doctorInterval, nurseInterval, familyInterval;
+
+function renderDoctorDashboard() {
+    const session = getSession();
+    if (!session || session.role !== 'doctor') { navigate('#login-doctor'); return; }
+    
+    document.getElementById('userNameDoctor').textContent = session.name || session.email;
+    const patients = simulateLiveData();
+    checkAndTriggerAlerts(patients);
+    
+    const criticalRisk = getCriticalRiskPatients(patients);
+    const banner = document.getElementById('alertBannerDoctor');
+    if (criticalRisk.length > 0) {
+        banner.className = 'alert-banner alert-visible';
+        banner.innerHTML = criticalRisk.map(p => `ALERT: ${p.name} - Room ${p.roomNo} - ${p.status}`).join(' | ');
+    } else {
+        banner.className = 'alert-banner hidden';
+        banner.innerHTML = '';
+    }
+    
+    document.getElementById('patientCardsDoctor').innerHTML = patients.map(p => `
+        <div class="card ${(p.status || '').toLowerCase()}">
+            <div class="card-header">
+                <span class="room-badge">Room ${p.roomNo}</span>
+                <span class="status-badge status-${(p.status || '').toLowerCase()}">${p.status}</span>
+            </div>
+            <div class="card-title">${p.name} - ${p.bed}</div>
+            <div class="vitals-grid">
+                <div class="vital"><span class="label">Heart Rate</span><span class="value">${p.heartRate} <small>BPM</small></span></div>
+                <div class="vital"><span class="label">Systolic</span><span class="value">${p.systolicPressure} <small>mmHg</small></span></div>
+                <div class="vital"><span class="label">Diastolic</span><span class="value">${p.diastolicPressure} <small>mmHg</small></span></div>
+                <div class="vital"><span class="label">Temperature</span><span class="value">${p.bodyTemp} <small>°C</small></span></div>
+                <div class="vital"><span class="label">SpO₂</span><span class="value">${p.oxygenSaturation} <small>%</small></span></div>
+                <div class="vital"><span class="label">Respiratory</span><span class="value">${p.respiratory} <small>/min</small></span></div>
+                <div class="vital"><span class="label">Body Motion</span><span class="value">${p.bodyMotion}</span></div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderNurseDashboard() {
+    const session = getSession();
+    if (!session || session.role !== 'nurse') { navigate('#login-nurse'); return; }
+    
+    document.getElementById('userNameNurse').textContent = session.name || session.email;
+    const patients = simulateLiveData();
+    checkAndTriggerAlerts(patients);
+    
+    const criticalRisk = getCriticalRiskPatients(patients);
+    const banner = document.getElementById('alertBannerNurse');
+    if (criticalRisk.length > 0) {
+        banner.className = 'alert-banner alert-visible';
+        banner.innerHTML = criticalRisk.map(p => `ALERT: ${p.name} - Room ${p.roomNo} - ${p.status}`).join(' | ');
+    } else {
+        banner.className = 'alert-banner hidden';
+        banner.innerHTML = '';
+    }
+    
+    document.getElementById('patientCardsNurse').innerHTML = patients.map(p => `
+        <div class="card ${(p.status || '').toLowerCase()}">
+            <div class="card-header">
+                <span class="room-badge">Room ${p.roomNo}</span>
+                <span class="status-badge status-${(p.status || '').toLowerCase()}">${p.status}</span>
+            </div>
+            <div class="card-title">${p.name} - ${p.bed}</div>
+            <div class="vitals-grid">
+                <div class="vital"><span class="label">Heart Rate</span><span class="value">${p.heartRate} <small>BPM</small></span></div>
+                <div class="vital"><span class="label">Systolic</span><span class="value">${p.systolicPressure} <small>mmHg</small></span></div>
+                <div class="vital"><span class="label">Diastolic</span><span class="value">${p.diastolicPressure} <small>mmHg</small></span></div>
+                <div class="vital"><span class="label">Temperature</span><span class="value">${p.bodyTemp} <small>°C</small></span></div>
+                <div class="vital"><span class="label">SpO₂</span><span class="value">${p.oxygenSaturation} <small>%</small></span></div>
+                <div class="vital"><span class="label">Respiratory</span><span class="value">${p.respiratory} <small>/min</small></span></div>
+                <div class="vital"><span class="label">Body Motion</span><span class="value">${p.bodyMotion}</span></div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderFamilyDashboard() {
+    const session = getSession();
+    if (!session || session.role !== 'family' || !session.patientId) { navigate('#login-family'); return; }
+    
+    simulateLiveData();
+    const p = getFamilyPatient(session.patientId);
+    const el = document.getElementById('patientCardFamily');
+    if (!p) { el.innerHTML = '<p class="error-msg">Patient not found.</p>'; return; }
+    
+    el.innerHTML = `
+        <div class="card family-card">
+            <div class="card-title">${p.name} - Room ${p.roomNo}</div>
+            <div class="vitals-grid">
+                <div class="vital"><span class="label">Heart Rate</span><span class="value">${p.heartRate} <small>BPM</small></span></div>
+                <div class="vital"><span class="label">Body Temperature</span><span class="value">${p.bodyTemp} <small>°C</small></span></div>
+            </div>
+        </div>
+    `;
+}
+
+function initDoctorDashboard() {
+    clearInterval(doctorInterval);
+    renderDoctorDashboard();
+    doctorInterval = setInterval(renderDoctorDashboard, 2500);
+}
+
+function initNurseDashboard() {
+    clearInterval(nurseInterval);
+    renderNurseDashboard();
+    nurseInterval = setInterval(renderNurseDashboard, 2500);
+}
+
+function initFamilyDashboard() {
+    clearInterval(familyInterval);
+    renderFamilyDashboard();
+    familyInterval = setInterval(renderFamilyDashboard, 2500);
+}
+
+// ============ FORM HANDLERS ============
+document.getElementById('formDoctor').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('emailDoctor').value.trim();
+    const password = document.getElementById('passwordDoctor').value;
+    if (!email || !email.includes('@')) { alert('Please enter a valid official email'); return; }
+    const user = DEMO_USERS[email] || { password: '', role: 'doctor', name: email.split('@')[0] };
+    if (DEMO_USERS[email] && user.password !== password) { alert('Invalid password'); return; }
+    saveSession({ email, name: user.name, role: 'doctor' });
+    navigate('#doctor-dashboard');
+});
+
+document.getElementById('formNurse').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('emailNurse').value.trim();
+    const password = document.getElementById('passwordNurse').value;
+    if (!email || !email.includes('@')) { alert('Please enter a valid official email'); return; }
+    const user = DEMO_USERS[email] || { password: '', role: 'nurse', name: email.split('@')[0] };
+    if (DEMO_USERS[email] && user.password !== password) { alert('Invalid password'); return; }
+    saveSession({ email, name: user.name, role: 'nurse' });
+    navigate('#nurse-dashboard');
+});
+
+document.getElementById('formFamily').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const value = document.getElementById('patientIdOrName').value.trim();
+    if (!value) { alert('Please enter Patient ID or Patient Name'); return; }
+    const patient = getPatientById(value) || getPatientByName(value);
+    if (!patient) { alert('Patient not found'); return; }
+    saveSession({ role: 'family', patientId: patient.id, patientName: patient.name });
+    navigate('#family-dashboard');
+});
+
+// ============ INIT ============
+window.addEventListener('hashchange', () => navigate());
+window.addEventListener('load', () => {
+    const session = getSession();
+    if (session) {
+        if (session.role === 'doctor') navigate('#doctor-dashboard');
+        else if (session.role === 'nurse') navigate('#nurse-dashboard');
+        else if (session.role === 'family') navigate('#family-dashboard');
+        else navigate();
+    } else {
+        navigate();
+    }
+});
+    </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f3460">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SWAAS BED">
+    <title>SWAAS BED - Family Login</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page role-login family-login">
+    <div class="login-container split-login">
+        <div class="login-photo">
+            <img src="https://images.unsplash.com/photo-1516627145497-ae6968895b74?w=600" alt="Family">
+            <div class="photo-overlay">
+                <h2>Family Portal</h2>
+                <p>View your patient's status</p>
+            </div>
+        </div>
+        <div class="login-form-wrap">
+            <a href="login.html" class="back-link">← Back</a>
+            <div class="login-header">
+                <h1>Family Login</h1>
+                <p>Enter Patient ID or Patient Name</p>
+            </div>
+            <form id="familyLoginForm" class="login-form">
+                <div class="form-group">
+                    <input type="text" id="patientIdOrName" placeholder="Patient ID or Patient Name" required autocomplete="off">
+                </div>
+                <button type="submit" class="btn-primary">View Patient</button>
+            </form>
+            <p class="demo-hint">Demo: 1, 2, 3 or John Smith, Mary Johnson, Robert Davis</p>
+        </div>
+    </div>
+    <script src="mockData.js"></script>
+    <script src="auth.js"></script>
+    <script src="pwa.js"></script>
+</body>
+</html>

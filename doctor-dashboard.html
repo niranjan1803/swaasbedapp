@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWAAS BED - Doctor Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard">
+    <div class="app-shell">
+    <div class="dashboard-header">
+        <h1>Doctor Dashboard</h1>
+        <div class="header-right">
+            <span class="user-info" id="userName"></span>
+            <span class="live-indicator">● Live</span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div id="alertBanner" class="alert-banner hidden"></div>
+
+    <div class="cards-grid" id="patientCards"></div>
+    </div>
+    <nav class="bottom-nav">
+        <a href="#" onclick="logout(); return false;" class="nav-item">
+            <span class="nav-icon">→</span>
+            <span>Logout</span>
+        </a>
+    </nav>
+
+    <script src="auth.js"></script>
+    <script src="mockData.js"></script>
+    <script src="alerts.js"></script>
+    <script>
+        const session = getSession();
+        if (!session || session.role !== 'doctor') {
+            window.location.href = 'login-doctor.html';
+        } else {
+            document.getElementById('userName').textContent = session.name || session.email;
+        }
+
+        function render() {
+            const patients = simulateLiveData();
+            checkAndTriggerAlerts(patients);
+
+            const criticalRisk = getCriticalRiskPatients(patients);
+            const banner = document.getElementById('alertBanner');
+            if (criticalRisk.length > 0) {
+                banner.className = 'alert-banner alert-visible';
+                banner.innerHTML = criticalRisk.map(p =>
+                    `ALERT: ${p.name} - Room ${p.roomNo} - ${p.status}`
+                ).join(' | ');
+            } else {
+                banner.className = 'alert-banner hidden';
+                banner.innerHTML = '';
+            }
+
+            const html = patients.map(p => `
+                <div class="card ${(p.status || '').toLowerCase()}">
+                    <div class="card-header">
+                        <span class="room-badge">Room ${p.roomNo}</span>
+                        <span class="status-badge status-${(p.status || '').toLowerCase()}">${p.status}</span>
+                    </div>
+                    <div class="card-title">${p.name} - ${p.bed}</div>
+                    <div class="vitals-grid">
+                        <div class="vital"><span class="label">Heart Rate</span><span class="value">${p.heartRate} <small>BPM</small></span></div>
+                        <div class="vital"><span class="label">Systolic</span><span class="value">${p.systolicPressure} <small>mmHg</small></span></div>
+                        <div class="vital"><span class="label">Diastolic</span><span class="value">${p.diastolicPressure} <small>mmHg</small></span></div>
+                        <div class="vital"><span class="label">Temperature</span><span class="value">${p.bodyTemp} <small>°C</small></span></div>
+                        <div class="vital"><span class="label">SpO₂</span><span class="value">${p.oxygenSaturation} <small>%</small></span></div>
+                        <div class="vital"><span class="label">Respiratory</span><span class="value">${p.respiratory} <small>/min</small></span></div>
+                        <div class="vital"><span class="label">Body Motion</span><span class="value">${p.bodyMotion}</span></div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('patientCards').innerHTML = html;
+        }
+
+        render();
+        setInterval(render, 2500);
+    </script>
+    <script src="pwa.js"></script>
+</body>
+</html>
